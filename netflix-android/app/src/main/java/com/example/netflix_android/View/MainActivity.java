@@ -1,27 +1,20 @@
 package com.example.netflix_android.View;
 
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
-import android.widget.Button;
-import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.VideoView;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.app.AppCompatDelegate;
-import androidx.appcompat.widget.SwitchCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import android.widget.FrameLayout;
 import com.example.netflix_android.Adapters.CategoryAdapter;
 import com.example.netflix_android.Entities.Movie;
-import com.example.netflix_android.Entities.SearchResult;
 import com.example.netflix_android.R;
-import com.example.netflix_android.Utils.Constants;
-import com.example.netflix_android.Utils.SessionManager;
 import com.example.netflix_android.Utils.TopMenuManager;
 import com.example.netflix_android.ViewModel.MoviesViewModel;
 import com.example.netflix_android.ViewModel.MoviesViewModelFactory;
@@ -36,33 +29,24 @@ public class MainActivity extends AppCompatActivity {
     private MoviesViewModel moviesViewModel;
     private VideoView featuredVideo;
     private TextView featuredVideoDescription;
+    private FrameLayout loadingOverlay;
 
-    // Top menu items
-    private ImageView searchIcon, netflixLogo;
-    private Button exitButton, adminButton;
-    private SwitchCompat themeSwitch;
     private Movie featuredMovie;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        // ✅ Load saved theme preference
-        SharedPreferences prefs = getSharedPreferences("theme_prefs", MODE_PRIVATE);
-        boolean isDarkMode = prefs.getBoolean("dark_mode", true);
-        AppCompatDelegate.setDefaultNightMode(
-                isDarkMode ? AppCompatDelegate.MODE_NIGHT_YES : AppCompatDelegate.MODE_NIGHT_NO
-        );
-
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
         Log.d(TAG, "🚀 App Started - Fetching Movies...");
 
-        TopMenuManager.setup(this); // ✅ Shared top menu
+        TopMenuManager.setup(this); // Shared top menu
 
         // UI Elements
         featuredVideo = findViewById(R.id.featured_video);
         featuredVideoDescription = findViewById(R.id.featured_video_description);
         categoriesRecyclerView = findViewById(R.id.categories_recycler_view);
         categoriesRecyclerView.setLayoutManager(new LinearLayoutManager(this));
+        loadingOverlay = findViewById(R.id.loading_overlay);
 
         // ViewModel
         moviesViewModel = new ViewModelProvider(this, new MoviesViewModelFactory(this)).get(MoviesViewModel.class);
@@ -71,7 +55,9 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void loadMovies() {
+        loadingOverlay.setVisibility(View.VISIBLE);
         moviesViewModel.getMovies().observe(this, moviesResultsList -> {
+            loadingOverlay.setVisibility(View.GONE);
             if (moviesResultsList != null && !moviesResultsList.isEmpty()) {
                 Map<String, List<Movie>> categorizedMovies = moviesViewModel.getMoviesGroupedByCategory(moviesResultsList);
 
@@ -90,7 +76,7 @@ public class MainActivity extends AppCompatActivity {
                         Log.d(TAG, "🎬 Video URL retrieved: " + videoUrl);
                     }
 
-                    featuredVideo.setVideoURI(Uri.parse(Constants.BASE_URL + videoUrl.replace("\\", "/")));
+                    featuredVideo.setVideoURI(Uri.parse(videoUrl.replace("\\", "/")));
                     featuredVideo.setOnPreparedListener(mp -> {
                         mp.setLooping(true);
                         featuredVideo.start();
@@ -109,10 +95,10 @@ public class MainActivity extends AppCompatActivity {
                     Movie item = featuredMovie;
                     Movie movie = (Movie) item;
                     title = movie.getName();
-                    imageUrl = Constants.BASE_URL + movie.getPicture().replace("\\", "/");
+                    imageUrl = movie.getPicture().replace("\\", "/");
                     movieId = movie.getId();
                     description = movie.getDescription();
-                    video = Constants.BASE_URL + movie.getVideo().replace("\\", "/");
+                    video = movie.getVideo().replace("\\", "/");
                     quality = movie.getQuality();
                     duration = movie.getTime();
                     age = movie.getAge() + "+";
@@ -128,10 +114,10 @@ public class MainActivity extends AppCompatActivity {
                         Intent intent = new Intent(MainActivity.this, MovieDetailActivity.class);
                         intent.putExtra("movie_id", featuredMovie.getId());
                         intent.putExtra("movie_title", featuredMovie.getName());
-                        intent.putExtra("movie_image", Constants.BASE_URL + featuredMovie.getPicture().replace("\\", "/"));
+                        intent.putExtra("movie_image", featuredMovie.getPicture().replace("\\", "/"));
                         intent.putExtra("movie_details", "2025  |  " + featuredMovie.getAge() + "+  |  " + featuredMovie.getTime());
                         intent.putExtra("movie_description", featuredMovie.getDescription());
-                        intent.putExtra("video_url", Constants.BASE_URL + videoUrl.replace("\\", "/"));
+                        intent.putExtra("video_url", videoUrl.replace("\\", "/"));
                         intent.putExtra("movie_year", year);
                         intent.putExtra("movie_duration", duration);
                         intent.putExtra("movie_age", age);
@@ -149,13 +135,12 @@ public class MainActivity extends AppCompatActivity {
                 categoriesRecyclerView.setAdapter(categoryAdapter);
             } else {
                 Log.e(TAG, "⚠️ No movies found.");
+                android.widget.Toast.makeText(this, "Could not load movies. Please try again.", android.widget.Toast.LENGTH_LONG).show();
             }
         });
     }
     @Override
     protected void onResume() {
         super.onResume();
-        Log.d(TAG, "🔄 onResume called - Refreshing movies list.");
-        loadMovies();
     }
 }

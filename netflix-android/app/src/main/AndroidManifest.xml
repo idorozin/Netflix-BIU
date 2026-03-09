@@ -3,11 +3,9 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
-
-    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:allowBackup="true"
-        android:theme="@style/Theme.AppCompat.Light.NoActionBar"
+        android:theme="@style/Theme.AppCompat.NoActionBar"
         android:usesCleartextTraffic="true">
 
         <activity android:name=".View.WelcomeActivity"
@@ -35,6 +33,7 @@
         <activity android:name=".View.SearchActivity" />
         <activity android:name=".View.AddCategoryActivity" />
         <activity android:name=".View.MovieFormActivity" />
+        <activity android:name=".View.InfoActivity" />
     </application>
 
 </manifest>

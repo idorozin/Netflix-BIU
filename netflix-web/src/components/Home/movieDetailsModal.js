@@ -27,7 +27,7 @@ function MovieDetailsModal({ movie, isOpen, onClose, updateMovie, autoPlay }) {
 
         const data = await response.json();
 
-        const moviesDetails = await Promise.all(
+        const moviesDetails = (await Promise.all(
           data.recommendedMovies.map(async (id) => {
             const movieResponse = await fetch(`${API_URL}/api/movies/${id}`, {
               method: 'GET',
@@ -37,13 +37,10 @@ function MovieDetailsModal({ movie, isOpen, onClose, updateMovie, autoPlay }) {
               },
             });
 
-            if (!movieResponse.ok) {
-              throw new Error(`Failed to fetch movie with ID: ${id}`);
-            }
-
+            if (!movieResponse.ok) return null;
             return movieResponse.json();
           })
-        );
+        )).filter(Boolean);
 
         setRelatedMovies(moviesDetails);
       } catch (error) {
@@ -52,6 +49,7 @@ function MovieDetailsModal({ movie, isOpen, onClose, updateMovie, autoPlay }) {
     };
 
     fetchRelatedMovies();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, movie]);
 
   const addToRecommendations = async () => {
@@ -62,7 +60,7 @@ function MovieDetailsModal({ movie, isOpen, onClose, updateMovie, autoPlay }) {
     }
 
     try {
-      const response = await fetch(`${API_URL}:/api/movies/${movie._id}/recommend`, {
+      const response = await fetch(`${API_URL}/api/movies/${movie._id}/recommend`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -103,13 +101,13 @@ function MovieDetailsModal({ movie, isOpen, onClose, updateMovie, autoPlay }) {
   if (!isOpen || !movie) return null;
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
+    <div className="modal-overlay" onClick={(e) => { e.stopPropagation(); onClose(); }}>
       <div className="modal-content" onClick={(e) => e.stopPropagation()}>
         <button className="close-button" onClick={onClose}>✕</button>
         <div className="movie-banner" style={{ height: '420px' }}>
-          <img 
-            src={`${API_URL}/${movie.picture}`} 
-            alt={movie.name} 
+          <img
+            src={movie.picture}
+            alt={movie.name}
             className="movie-banner-image"
             style={{ height: '100%', objectFit: 'cover' }}
           />
@@ -138,18 +136,26 @@ function MovieDetailsModal({ movie, isOpen, onClose, updateMovie, autoPlay }) {
             <div className="related-movie-list">
               {relatedMovies.length > 0 ? (
                 relatedMovies.map((relatedMovie) => (
-                  <div 
-                    key={relatedMovie._id} 
-                    className="related-movie-item" 
-                    onClick={() => handleMovieClick(relatedMovie)} 
-                    style={{ cursor: 'pointer' }} 
+                  <div
+                    key={relatedMovie._id}
+                    className="related-movie-item"
+                    onClick={() => handleMovieClick(relatedMovie)}
                   >
                     <img
-                      src={`${API_URL}/${relatedMovie.picture}`}
+                      src={relatedMovie.picture}
                       alt={relatedMovie.name}
                       className="related-movie-poster"
                     />
-                    <p className="related-movie-title">{relatedMovie.name}</p>
+                    <div className="related-movie-info">
+                      <p className="related-movie-title">{relatedMovie.name}</p>
+                      <div className="related-movie-meta">
+                        {relatedMovie.releaseDate && (
+                          <span>{new Date(relatedMovie.releaseDate).getFullYear()}</span>
+                        )}
+                        {relatedMovie.time && <span>{relatedMovie.time}m</span>}
+                        {relatedMovie.age && <span>{relatedMovie.age}+</span>}
+                      </div>
+                    </div>
                   </div>
                 ))
               ) : (
@@ -163,7 +169,7 @@ function MovieDetailsModal({ movie, isOpen, onClose, updateMovie, autoPlay }) {
       {isVideoOpen && (
         <div className="video-overlay" onClick={(e) => e.stopPropagation()}>
           <VideoPlayer
-            videoUrl={`${API_URL}/${movie.video}`}
+            videoUrl={movie.video}
             videoName={movie.name}
             play={true}
             startFullscreen={true}

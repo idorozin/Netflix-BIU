@@ -46,18 +46,28 @@
 }
 
 .close-button {
-  position: absolute;
-  top: 15px;
-  right: 15px;
-  background: none;
-  border: none;
+  position: sticky;
+  top: 10px;
+  float: right;
+  margin: 10px 10px 0 0;
+  background: rgba(30, 30, 30, 0.9);
+  border: 2px solid rgba(255, 255, 255, 0.4);
   color: white;
-  font-size: 1.5rem;
+  font-size: 1rem;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  transition: background 0.2s, border-color 0.2s;
 }
 
 .close-button:hover {
-  color: #b3b3b3;
+  background: rgba(255, 255, 255, 0.2);
+  border-color: white;
 }
 
 .movie-banner {
@@ -265,30 +275,63 @@
 }
 
 .related-movies {
-  margin-top: 20px;
+  margin-top: 24px;
+}
+
+.related-movies h2 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 12px;
 }
 
 .related-movie-list {
-  display: grid; /* Use grid layout */
-  grid-template-columns: repeat(3, 1fr); /* 3 items per row */
-  gap: 20px; /* Space between rows and columns */
-  margin-top: 20px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
 }
 
 .related-movie-item {
-  text-align: center;
+  position: relative;
+  cursor: pointer;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #2f2f2f;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  text-align: left;
+}
+
+.related-movie-item:hover {
+  transform: scale(1.04);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+  z-index: 2;
 }
 
 .related-movie-poster {
-  width: 100%; /* Make the image responsive */
-  max-width: 150px; /* Limit the image size */
-  height: auto; /* Maintain aspect ratio */
-  border-radius: 5px;
-  margin: 0 auto;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  display: block;
+  border-radius: 6px 6px 0 0;
+}
+
+.related-movie-info {
+  padding: 8px 10px 10px;
 }
 
 .related-movie-title {
-  margin-top: 10px;
-  font-size: 0.9rem;
-  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #fff;
+  margin: 0 0 4px 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.related-movie-meta {
+  font-size: 0.72rem;
+  color: #a0a0a0;
+  display: flex;
+  gap: 8px;
 }

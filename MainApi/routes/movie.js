@@ -1,12 +1,14 @@
 const express = require('express');
-const { 
-    createMovieController, 
-    getMovie, 
-    deleteMovie, 
-    updateMovie, 
-    getRecommendations, 
+const {
+    createMovieController,
+    getMovie,
+    deleteMovie,
+    updateMovie,
+    getRecommendations,
     addRecommendation,
-    getMovies 
+    seedRecommendationsController,
+    populateAndSeedController,
+    getMovies
 } = require('../controllers/movie');
 const { upload } = require('../middleware/uploadMiddleware'); // Adjust the path if necessary
 
@@ -14,6 +16,10 @@ const isAuthenticated = require('./auth'); // Import the authentication middlewa
 
 const router = express.Router();
 router.use(isAuthenticated);
+
+// These routes must come before /:id to avoid being captured as a param
+router.post('/seed-recommendations', seedRecommendationsController);
+router.post('/populate-and-seed', populateAndSeedController);
 
 // Movie Routes
 router
@@ -42,7 +48,7 @@ router
 // Recommendation Routes
 router
     .route('/:id/recommend')
-    .get(getRecommendations) // Fetch recommended movies
-    .post(addRecommendation); // Add watched movie for recommendation
+    .get(getRecommendations)
+    .post(addRecommendation);
 
 module.exports = router;
